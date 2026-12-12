@@ -1,2 +1,34 @@
-# GT6-GEARBOX-TOOL-CLEAN
-Free gearbox tuning tool for Gran Turismo 6. Android 6.0+. Noncommercial.
+# GT6 Gearbox Tool V1.4
+
+**[Download the APK](https://github.com/DIDOULETAXI/GT6-GEARBOX-TOOL/releases/latest)**
+
+Free offline gearbox tuning tool for Gran Turismo 6, based on the transmission Flip method. Android 6.0 or later.
+
+- 1,247 vehicles from 108 manufacturers; 1,239 standard Flip configurations.
+- Final Gear and individual gear ratio adjustments, calculated speeds and shift RPM, gear chart, km/h or mph.
+- Portrait and landscape layouts.
+
+## Transmission Flip
+
+1. Install the fully customizable transmission and reset its settings to default.
+2. Set Final Gear to its maximum.
+3. Set Max. Speed to its minimum.
+4. Adjust Final Gear and the individual ratios as indicated by the tool.
+
+Eight nonstandard vehicles do not have a standard Flip calculator. Calculated speeds are theoretical.
+
+## Build from source
+
+Android SDK 35, JDK 17, Gradle 8.9, Android Gradle Plugin 8.7.3 and Kotlin 2.0.21. Use Android Studio or run `gradle :app:assembleDebug` with Gradle 8.9 installed. Android 6.0+ (API 23). The distribution signing key is private.
+
+## License
+
+[PolyForm Noncommercial License 1.0.0](LICENSE). Free noncommercial use, modification and sharing. Commercial use or sale requires separate permission from DIDOU__3D.
+
+## Community feedback
+
+If you notice any incorrect values, bugs or other issues, please let me know.
+
+Enjoy!
+
+**DIDOU__3D**
