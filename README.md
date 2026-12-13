@@ -16,6 +16,7 @@ The existing gearbox calculations and vehicle database remain unchanged.
   <img src="docs/gt6-gearbox-tool-screenshot.webp" alt="GT6 Gearbox Tool V1.5 screenshot" width="240">
   <img src="docs/formula-gran-turismo.webp" alt="Formula Gran Turismo gearbox setup" width="240">
   <img src="docs/oullim-motors-spirra-prototype-04.webp" alt="Oullim Motors Spirra Prototype 2004 gearbox setup" width="240">
+  <img src="docs/gt6-gear-chart-v1.6.webp" alt="GT6 Gearbox Tool V1.6 — Exact and Downshift chart" width="240">
 </p>
 
 Free offline gearbox tuning tool for Gran Turismo 6, based on the transmission Flip method. Android 6.0 or later.
