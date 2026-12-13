@@ -57,7 +57,6 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var flipFinal: TextView
     private lateinit var flipAuto: TextView
-    private lateinit var flipResult: TextView
     private lateinit var gearList: LinearLayout
     private lateinit var reset: Button
     private lateinit var chartUnit: TextView
@@ -150,7 +149,7 @@ class MainActivity : Activity() {
         status=text(size=12f,color=Color.rgb(255,202,131)).apply{maxLines=3};carCard.add(status)
         val flip=card(content);flip.add(text("Transmission Flip",15f,WHITE,true));flip.gap(8)
         fun step(n:Int,label:String,color:Int):TextView {val row=horizontal();row.add(text(n.toString(),13f,MUTED,true),25,34);row.add(text(label,13f),0,34,1f);val v=text(size=17f,color=color,bold=true,gravity=Gravity.END or Gravity.CENTER_VERTICAL);row.add(v,WRAP,34);flip.add(row);return v}
-        flipFinal=step(1,"Set Final Gear to max",WHITE);flip.rule();flipAuto=step(2,"Set Max. Speed to min",WHITE);flip.rule();flipResult=step(3,"Set Final Gear to",GREEN)
+        flipFinal=step(1,"Set Final Gear to max",WHITE);flip.rule();flipAuto=step(2,"Set Max. Speed to min",WHITE)
         val gears=card(content);val gt=horizontal();gt.add(text("Gear Ratios",15f,WHITE,true),0,32,1f);reset=button("Reset Flip",13f,20){if(current.supported){ratios=current.gears.toMutableList();refresh()}};gt.add(reset,90,32);gears.add(gt);gears.gap(4);gearList=vertical();gears.add(gearList)
         val chartCard=card(content);val ct=horizontal()
         originalChartButton=ChartModeButton(this,false).apply{setOnClickListener{setChartMode(false)}}
@@ -200,7 +199,7 @@ class MainActivity : Activity() {
         downshiftButton.background=neutralBackground(7,if(chartDownshift)Color.rgb(68,68,68) else Color.TRANSPARENT)
         chart.setLabels(chartExact,chartDownshift)
     }
-    private fun showAbout(){val dialog=Dialog(this);val body=vertical().apply{background=shape(PANEL,16,LINE);setPadding(dp(20),dp(18),dp(20),dp(16));gravity=Gravity.CENTER};body.add(text("About",15f,WHITE,true,Gravity.CENTER),MATCH,28);body.gap(14);body.add(text("DIDOU__3D",22f,WHITE,true,Gravity.CENTER),MATCH,34);body.add(text("Version 1.6",13f,MUTED,false,Gravity.CENTER),MATCH,25);body.gap(12);body.add(button("Close",14f,9){dialog.dismiss()},MATCH,42);dialog.setContentView(body);dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.show();dialog.window?.setLayout(dp( min(320,resources.configuration.screenWidthDp-48)),WRAP)}
+    private fun showAbout(){val dialog=Dialog(this);val body=vertical().apply{background=shape(PANEL,16,LINE);setPadding(dp(20),dp(18),dp(20),dp(16));gravity=Gravity.CENTER};body.add(text("About",15f,WHITE,true,Gravity.CENTER),MATCH,28);body.gap(14);body.add(text("DIDOU__3D",22f,WHITE,true,Gravity.CENTER),MATCH,34);body.add(text("Version 1.6.1",13f,MUTED,false,Gravity.CENTER),MATCH,25);body.gap(12);body.add(button("Close",14f,9){dialog.dismiss()},MATCH,42);dialog.setContentView(body);dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.show();dialog.window?.setLayout(dp( min(320,resources.configuration.screenWidthDp-48)),WRAP)}
     private inner class AdjustControl(val bar:SeekBar,val minus:Button,val plus:Button){
         var lo=0;var hi=0
         val value get()=lo+bar.progress
@@ -239,8 +238,8 @@ class MainActivity : Activity() {
         kmButton.background=neutralBackground(7,if(!mph)Color.rgb(68,68,68) else Color.TRANSPARENT);mphButton.background=neutralBackground(7,if(mph)Color.rgb(68,68,68) else Color.TRANSPARENT)
         kmButton.isSelected=!mph;mphButton.isSelected=mph;chartUnit.text="$unit · rpm"
         finalControl.update(current.lo,current.hi,final,ok);reset.isEnabled=ok;reset.alpha=if(ok)1f else .35f
-        flipFinal.text=if(ok)Gearbox.fmtRatio(current.hi) else "—";flipAuto.text=if(ok)Gearbox.fmt(Gearbox.displaySpeed(current.auto,mph),if(mph)1 else 0)+" $unit" else "—";flipResult.text=if(ok)Gearbox.fmtRatio(final) else "—"
-        finalValue.text=flipResult.text;finalMin.text=if(current.lo>0)Gearbox.fmtRatio(current.lo) else "—";finalMax.text=if(current.hi>0)Gearbox.fmtRatio(current.hi) else "—"
+        flipFinal.text=if(ok)Gearbox.fmtRatio(current.hi) else "—";flipAuto.text=if(ok)Gearbox.fmt(Gearbox.displaySpeed(current.auto,mph),if(mph)1 else 0)+" $unit" else "—"
+        finalValue.text=if(ok)Gearbox.fmtRatio(final) else "—";finalMin.text=if(current.lo>0)Gearbox.fmtRatio(current.lo) else "—";finalMax.text=if(current.hi>0)Gearbox.fmtRatio(current.hi) else "—"
         if(!ok){topValue.text="—";chart.setData(0,emptyList(),0.0);return}
         val speeds=Gearbox.speeds(current,final,ratios);val display=speeds.map{Gearbox.displaySpeed(it,mph)}
         topValue.text=Gearbox.fmt(display.last(),1)+" $unit"

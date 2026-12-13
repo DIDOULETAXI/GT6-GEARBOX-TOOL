@@ -1,6 +1,12 @@
-# GT6 Gearbox Tool V1.6
+# GT6 Gearbox Tool V1.6.1
 
 **[Download the APK](https://github.com/DIDOULETAXI/GT6-GEARBOX-TOOL/releases/latest)**
+
+## What's new in V1.6.1
+
+- Transmission Flip instructions now remain fixed when adjusting Final Gear.
+- Removed the duplicate Final Gear setting from the Transmission Flip panel. Adjust Final Gear below the chart.
+- Gearbox calculations, vehicle data and chart features remain unchanged.
 
 ## What's new in V1.6
 
