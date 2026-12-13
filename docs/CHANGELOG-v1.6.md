@@ -1,7 +1,7 @@
 ## What's new in V1.6
 
 - Exact / Scale: switch between precise gear speeds and shift RPM values or standard chart scales.
-- Downshift: display the maximum theoretical speed for each downshift, with white labels arranged in a staircase and diagonal guide lines.
+- Downshift: display the maximum downshift speed for each gear, with white labels arranged in a staircase and diagonal guide lines.
 - Improved gear colors, red rev limiter and red shift markers.
 - Exact speeds are permanently staggered across two rows with matching colored dotted guides, keeping the chart height stable when adjusting Final Gear.
 - Compact single-row chart controls.
