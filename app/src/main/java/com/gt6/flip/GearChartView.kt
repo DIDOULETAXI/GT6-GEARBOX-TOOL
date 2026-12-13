@@ -8,12 +8,40 @@ import android.widget.ScrollView
 import android.view.MotionEvent
 import kotlin.math.*
 
+internal val GEAR_PALETTE = intArrayOf(
+    0xFF258CE8.toInt(), 0xFF42B85B.toInt(), 0xFFDFC53C.toInt(), 0xFFED8B32.toInt(),
+    0xFFEF4444.toInt(), 0xFF65D8ED.toInt(), 0xFFFFFFFF.toInt(), 0xFFB28AD9.toInt()
+)
+
+class ChartModeButton(context: Context, private val colored:Boolean):View(context) {
+    private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
+    init {
+        isClickable=true;isFocusable=true
+        contentDescription=if(colored) "Color gear chart" else "Original gear chart"
+        importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES
+    }
+    override fun onDraw(canvas:Canvas){
+        super.onDraw(canvas)
+        val d=resources.displayMetrics.density
+        val w=width.toFloat();val h=height.toFloat()
+        paint.strokeWidth=1.8f*d;paint.strokeCap=Paint.Cap.ROUND
+        for(i in 0..3){
+            paint.color=if(colored)GEAR_PALETTE[i] else Color.rgb(183,183,183)
+            val x=w/2f+(i-1.5f)*6f*d
+            canvas.drawLine(x-2.5f*d,h/2f+5.5f*d,x+2.5f*d,h/2f-5.5f*d,paint)
+        }
+    }
+}
+
 class GearChartView(context: Context):View(context) {
     private val d get()=resources.displayMetrics.density
     private val p=Paint(Paint.ANTI_ALIAS_FLAG)
     private var rpm=0
     private var speeds:List<Double> = emptyList()
     private var scale=0.0
+    private var colored=false
+    fun setColored(value:Boolean){if(colored!=value){colored=value;invalidate()}}
+    private fun gearColor(i:Int)=if(colored)GEAR_PALETTE[i%GEAR_PALETTE.size] else if(i==speeds.lastIndex)GREEN else BLUE
     private var lastLayout:ChartLayout?=null
     init{contentDescription="Gear chart";importantForAccessibility=IMPORTANT_FOR_ACCESSIBILITY_YES}
     fun setData(rpm:Int,speeds:List<Double>,scale:Double){this.rpm=rpm;this.speeds=speeds;this.scale=scale
@@ -29,13 +57,31 @@ class GearChartView(context: Context):View(context) {
         for(v in 0..l.maxSpeed step 50){val x=l.x(v.toDouble());line(x,l.top,x,l.bottom,grid);if(portrait)line(x,l.bottom,x,l.labelY(v)-10,tick)}
         for(v in 0..l.maxSpeed step 50)label(v.toString(),l.x(v.toDouble()),l.labelY(v),axis,outline=true)
         for(v in 0..l.maxRpm step 500){val y=l.y(v.toDouble());line(l.left,y,l.width-l.right,y,grid);if(v%l.rpmLabelStep==0)label(v.toString(),l.left-5,y+4,axis,align=Paint.Align.RIGHT)}
-        speeds.forEachIndexed{i,v->val c=if(i==speeds.lastIndex)GREEN else BLUE;line(l.x(v),l.y(rpm.toDouble()),l.x(v),l.bottom,c,dash=floatArrayOf(3f,4f),alpha=166)}
-        speeds.forEachIndexed{i,v->val start=if(i==0)0.0 else min(v,speeds[i-1]);val c=if(i==speeds.lastIndex)GREEN else BLUE;val x=l.x(v);val y=l.y(rpm.toDouble());line(l.x(start),l.y(rpm*start/v),x,y,c,2f)
-            p.style=Paint.Style.FILL;p.color=c;canvas.drawCircle(x.toFloat(),y.toFloat(),2.5f,p)
+        speeds.forEachIndexed{i,v->val c=gearColor(i);line(l.x(v),l.y(rpm.toDouble()),l.x(v),l.bottom,c,dash=floatArrayOf(3f,4f),alpha=166)}
+        // Guides end at the start of the receiving gear, not at the rev limiter.
+        for(i in 0 until speeds.lastIndex){
+            val v=speeds[i];val next=speeds[i+1]
+            if(v>0.0&&next>=v){
+                val x=l.x(v);val y=l.y(rpm*v/next)
+                line(l.left,y,x,y,if(colored)gearColor(i+1) else Color.rgb(160,165,172),.9f,floatArrayOf(3f,3f))
+                if(!colored)line(x,l.y(rpm.toDouble()),x,y,axis,dash=floatArrayOf(4f,4f))
+            }
+        }
+        speeds.forEachIndexed{i,v->
+            val start=if(i==0)0.0 else min(v,speeds[i-1]);val c=gearColor(i);val x=l.x(v);val y=l.y(rpm.toDouble())
+            line(l.x(start),l.y(rpm*start/v),x,y,c,2f)
+            if(!colored){p.style=Paint.Style.FILL;p.color=c;canvas.drawCircle(x.toFloat(),y.toFloat(),2.5f,p)}
             if(abs(l.gearX[i]-x)>.5)line(x,l.top-3,l.gearX[i],l.top-6,c)
             label((i+1).toString(),l.gearX[i],l.top-8,c,12f,true)
-            if(i<speeds.lastIndex&&speeds[i+1]>=v)line(x,y,x,l.y(rpm*v/speeds[i+1]),axis,dash=floatArrayOf(4f,4f))
-        };canvas.restore()
+        }
+        for(i in 0 until speeds.lastIndex){
+            val v=speeds[i];val next=speeds[i+1]
+            if(v>0.0&&next>=v){
+                p.style=Paint.Style.FILL;p.color=if(colored)Color.rgb(255,51,51) else Color.rgb(160,165,172)
+                canvas.drawCircle(l.x(v).toFloat(),l.y(rpm*v/next).toFloat(),2.3f,p)
+            }
+        }
+        canvas.restore()
     }
 }
 
