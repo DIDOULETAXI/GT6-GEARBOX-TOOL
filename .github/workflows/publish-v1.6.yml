@@ -1,0 +1,33 @@
+name: Publish verified GT6 Gearbox Tool V1.6
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v1.6.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 73c3e715860440cb150f728f5da1fad6b5a5a384
+      - name: Verify the exact signed APK
+        run: |
+          set -euo pipefail
+          echo "6e525e546964f6e12a581380f9d77bcdbc36f8fc9c64eb90f38a9ef123ae66ac  dist/GT6-GEARBOX-TOOL-v1.6.apk" | sha256sum -c -
+          cp LICENSE dist/LICENSE.txt
+          (cd dist && sha256sum GT6-GEARBOX-TOOL-v1.6.apk LICENSE.txt > SHA256SUMS.txt)
+      - name: Publish latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.6 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "V1.6 already exists; not overwriting."
+            exit 0
+          fi
+          gh release create v1.6 dist/GT6-GEARBOX-TOOL-v1.6.apk dist/LICENSE.txt dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target 17166dc1c2a2cf246c7ddcdf1778d7bceae3078d --title "GT6 Gearbox Tool V1.6" --notes-file docs/CHANGELOG-v1.6.md --latest
+          gh release view v1.6 --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease,assets
