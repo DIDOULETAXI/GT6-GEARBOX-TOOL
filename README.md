@@ -1,6 +1,16 @@
-# GT6 Gearbox Tool V1.5
+# GT6 Gearbox Tool V1.6
 
 **[Download the APK](https://github.com/DIDOULETAXI/GT6-GEARBOX-TOOL/releases/latest)**
+
+## What's new in V1.6
+
+- Exact / Scale: switch between precise gear speeds and shift RPM values or standard chart scales.
+- Downshift: display the maximum theoretical speed for each downshift, with white labels arranged in a staircase and diagonal guide lines.
+- Improved gear colors, red rev limiter and red shift markers.
+- Exact speeds are permanently staggered across two rows with matching colored dotted guides, keeping the chart height stable when adjusting Final Gear.
+- Compact single-row chart controls.
+
+The existing gearbox calculations and vehicle database remain unchanged.
 
 <p align="center">
   <img src="docs/gt6-gearbox-tool-screenshot.webp" alt="GT6 Gearbox Tool V1.5 screenshot" width="240">

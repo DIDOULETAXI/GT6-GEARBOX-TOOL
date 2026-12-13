@@ -40,6 +40,10 @@ class MainActivity : Activity() {
     private var ratios= mutableListOf<Int>()
     private var mph=false
     private var chartColored=false
+    private var chartExact=false
+    private var chartDownshift=false
+    private lateinit var exactButton:Button
+    private lateinit var downshiftButton:Button
     private lateinit var originalChartButton:ChartModeButton
     private lateinit var colorChartButton:ChartModeButton
     private lateinit var scroll: ScrollView
@@ -74,6 +78,8 @@ class MainActivity : Activity() {
         cars=Database.load(this)
         mph=getPreferences(MODE_PRIVATE).getBoolean("mph",false)
         chartColored=getPreferences(MODE_PRIVATE).getBoolean("chartColored",false)
+        chartExact=getPreferences(MODE_PRIVATE).getBoolean("chartExact",false)
+        chartDownshift=getPreferences(MODE_PRIVATE).getBoolean("chartDownshift",false)
         current=cars.find{it.id==savedInstanceState?.getInt("carId")} ?: models(brands.first()).first()
         final=current.hi;ratios=current.gears.toMutableList()
         if(current.supported && savedInstanceState!=null){
@@ -147,18 +153,17 @@ class MainActivity : Activity() {
         flipFinal=step(1,"Set Final Gear to max",WHITE);flip.rule();flipAuto=step(2,"Set Max. Speed to min",WHITE);flip.rule();flipResult=step(3,"Set Final Gear to",GREEN)
         val gears=card(content);val gt=horizontal();gt.add(text("Gear Ratios",15f,WHITE,true),0,32,1f);reset=button("Reset Flip",13f,20){if(current.supported){ratios=current.gears.toMutableList();refresh()}};gt.add(reset,90,32);gears.add(gt);gears.gap(4);gearList=vertical();gears.add(gearList)
         val chartCard=card(content);val ct=horizontal()
-        val chartTitle=text("Gear Chart",15f,WHITE,true).apply{ellipsize=android.text.TextUtils.TruncateAt.END}
-        ct.add(chartTitle,0,28,1f)
         originalChartButton=ChartModeButton(this,false).apply{setOnClickListener{setChartMode(false)}}
         colorChartButton=ChartModeButton(this,true).apply{setOnClickListener{setChartMode(true)}}
-        ct.add(originalChartButton,32,28);ct.space(4);ct.add(colorChartButton,32,28)
-        chartUnit=text(size=13f,color=MUTED,bold=true,gravity=Gravity.END or Gravity.CENTER_VERTICAL).apply{ellipsize=android.text.TextUtils.TruncateAt.END}
-        if(Build.VERSION.SDK_INT>=26){
-            chartTitle.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,android.util.TypedValue.COMPLEX_UNIT_SP)
-            chartUnit.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,android.util.TypedValue.COMPLEX_UNIT_SP)
-        }
+        ct.add(originalChartButton,32,28);ct.space(4);ct.add(colorChartButton,32,28);ct.space(4)
+        exactButton=button("Scale",11f,5,"Toggle exact axis values"){chartExact=!chartExact;saveChartLabels()}
+        downshiftButton=button("Downshift",11f,5,"Toggle downshift speeds"){chartDownshift=!chartDownshift;saveChartLabels()}
+        ct.add(exactButton,44,28);ct.space(4);ct.add(downshiftButton,70,28);ct.space(4)
+        chartUnit=text(size=11f,color=MUTED,bold=true,gravity=Gravity.END or Gravity.CENTER_VERTICAL).apply{ellipsize=android.text.TextUtils.TruncateAt.END}
+        if(Build.VERSION.SDK_INT>=26)chartUnit.setAutoSizeTextTypeUniformWithConfiguration(8,11,1,android.util.TypedValue.COMPLEX_UNIT_SP)
         ct.add(chartUnit,0,28,1f)
         chartCard.add(ct);chartCard.gap(4);chart=GearChartView(this);chartCard.add(chart)
+        updateChartLabels()
         updateChartMode()
         val fc=card(content);val head=horizontal();val a=vertical();val b=vertical();head.add(a,0,WRAP,1f);head.add(b,0,WRAP,1.35f)
         a.add(text("Final Gear",13f,MUTED,true));b.add(text("Top gear speed",13f,MUTED,true,Gravity.END or Gravity.CENTER_VERTICAL));a.gap(8);b.gap(8)
@@ -188,7 +193,14 @@ class MainActivity : Activity() {
         colorChartButton.background=neutralBackground(5,if(chartColored)Color.rgb(68,68,68) else Color.TRANSPARENT)
         chart.setColored(chartColored)
     }
-    private fun showAbout(){val dialog=Dialog(this);val body=vertical().apply{background=shape(PANEL,16,LINE);setPadding(dp(20),dp(18),dp(20),dp(16));gravity=Gravity.CENTER};body.add(text("About",15f,WHITE,true,Gravity.CENTER),MATCH,28);body.gap(14);body.add(text("DIDOU__3D",22f,WHITE,true,Gravity.CENTER),MATCH,34);body.add(text("Version 1.5",13f,MUTED,false,Gravity.CENTER),MATCH,25);body.gap(12);body.add(button("Close",14f,9){dialog.dismiss()},MATCH,42);dialog.setContentView(body);dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.show();dialog.window?.setLayout(dp( min(320,resources.configuration.screenWidthDp-48)),WRAP)}
+    private fun saveChartLabels(){getPreferences(MODE_PRIVATE).edit().putBoolean("chartExact",chartExact).putBoolean("chartDownshift",chartDownshift).apply();updateChartLabels()}
+    private fun updateChartLabels(){
+        exactButton.text=if(chartExact)"Exact" else "Scale";exactButton.isSelected=chartExact;downshiftButton.isSelected=chartDownshift
+        exactButton.background=neutralBackground(7,if(chartExact)Color.rgb(68,68,68) else Color.TRANSPARENT)
+        downshiftButton.background=neutralBackground(7,if(chartDownshift)Color.rgb(68,68,68) else Color.TRANSPARENT)
+        chart.setLabels(chartExact,chartDownshift)
+    }
+    private fun showAbout(){val dialog=Dialog(this);val body=vertical().apply{background=shape(PANEL,16,LINE);setPadding(dp(20),dp(18),dp(20),dp(16));gravity=Gravity.CENTER};body.add(text("About",15f,WHITE,true,Gravity.CENTER),MATCH,28);body.gap(14);body.add(text("DIDOU__3D",22f,WHITE,true,Gravity.CENTER),MATCH,34);body.add(text("Version 1.6",13f,MUTED,false,Gravity.CENTER),MATCH,25);body.gap(12);body.add(button("Close",14f,9){dialog.dismiss()},MATCH,42);dialog.setContentView(body);dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.show();dialog.window?.setLayout(dp( min(320,resources.configuration.screenWidthDp-48)),WRAP)}
     private inner class AdjustControl(val bar:SeekBar,val minus:Button,val plus:Button){
         var lo=0;var hi=0
         val value get()=lo+bar.progress
