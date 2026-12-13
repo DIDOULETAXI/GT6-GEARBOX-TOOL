@@ -2,6 +2,10 @@
 
 **[Download the APK](https://github.com/DIDOULETAXI/GT6-GEARBOX-TOOL/releases/latest)**
 
+<p align="center">
+  <img src="docs/gt6-gearbox-tool-screenshot.webp" alt="GT6 Gearbox Tool V1.5 screenshot" width="360">
+</p>
+
 Free offline gearbox tuning tool for Gran Turismo 6, based on the transmission Flip method. Android 6.0 or later.
 
 - 1,247 vehicles from 108 manufacturers; 1,239 standard Flip configurations.
