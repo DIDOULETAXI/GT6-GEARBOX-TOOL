@@ -19,10 +19,10 @@
 The existing gearbox calculations and vehicle database remain unchanged.
 
 <p align="center">
-  <img src="docs/gt6-gearbox-tool-screenshot.webp" alt="GT6 Gearbox Tool V1.5 screenshot" width="240">
-  <img src="docs/formula-gran-turismo.webp" alt="Formula Gran Turismo gearbox setup" width="240">
-  <img src="docs/oullim-motors-spirra-prototype-04.webp" alt="Oullim Motors Spirra Prototype 2004 gearbox setup" width="240">
-  <img src="docs/gt6-gear-chart-v1.6.webp" alt="GT6 Gearbox Tool V1.6 — Exact and Downshift chart" width="240">
+  <img src="docs/mazda-lm55-scale-original.webp" alt="GT6 Gearbox Tool V1.6.1 — Mazda LM55, Scale, original chart colors, Downshift enabled" width="240">
+  <img src="docs/mazda-lm55-scale-color.webp" alt="GT6 Gearbox Tool V1.6.1 — Mazda LM55, Scale, individual gear colors, Downshift enabled" width="240">
+  <img src="docs/mazda-lm55-exact-original.webp" alt="GT6 Gearbox Tool V1.6.1 — Mazda LM55, Exact, original chart colors, Downshift enabled" width="240">
+  <img src="docs/mazda-lm55-exact-color.webp" alt="GT6 Gearbox Tool V1.6.1 — Mazda LM55, Exact, individual gear colors, Downshift enabled" width="240">
 </p>
 
 Free offline gearbox tuning tool for Gran Turismo 6, based on the transmission Flip method. Android 6.0 or later.
